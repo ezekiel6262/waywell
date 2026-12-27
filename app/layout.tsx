@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div></header>
         <div className="urgent"><p><strong>Emergency?</strong> Go now. Don&apos;t wait for paperwork.</p></div>
         <main>{children}</main>
-        <footer><div className="wrap"><span>Shared by visitors. Clinics can change their rules at any time.</span><Link href="/about">How it works and privacy</Link></div></footer>
+        <footer><div className="wrap"><span>From visitors and clinic websites. Clinics can change their rules at any time.</span><Link href="/about">How it works and privacy</Link></div></footer>
       </body>
     </html>
   );

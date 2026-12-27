@@ -20,8 +20,8 @@ export const LANGUAGES = {
 } as const;
 export type Lang = keyof typeof LANGUAGES;
 
-export type Clinic = { id: string; name: string; town: string; country: string };
-export type Notice = { id: string; clinic_id: string; visit_type: VisitType; language: string; rules: Rule[]; flags: number; created_at: string };
+export type Clinic = { id: string; name: string; town: string; country: string; address?: string | null };
+export type Notice = { id: string; clinic_id: string; visit_type: VisitType; language: string; rules: Rule[]; flags: number; created_at: string; source_url: string | null; source_checked: string | null };
 export type Visit = { visit_type: VisitType; seen: boolean; missing: Missing | null; created_at: string };
 
 export const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === "string" && Object.hasOwn(o, k);

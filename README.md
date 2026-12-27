@@ -34,6 +34,10 @@ aws amplifygen3 deploy -e preview
 - **Next.js** (App Router). `app/` holds the pages and API routes, `lib/` the shared code, `migrations/` the schema.
 - **Amazon Bedrock** reads photos and translates cards. Translations are stored, so each is paid for once.
 
+## Where the cards come from
+
+Visitors add door notices. Starter cards come from clinics' own public websites, and each links to its source. `data/clinics.mjs` keeps the exact wording behind every rule. `node scripts/seed.mjs` checks each quote against the live page and stops if one has gone; add the backend URL to save the cards.
+
 ## Safety
 
 - Row level security is on for every table and browsers have no grants. Only server code, signed with the app's AWS role, reaches the data.

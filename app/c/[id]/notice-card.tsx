@@ -4,7 +4,8 @@ import { LANGUAGES, RULE_KINDS, type Lang, type Rule, type RuleKind } from "@/li
 import { post } from "@/lib/post";
 
 type Props = { id: string; title: string; clinic: string; rules: Rule[]; language: string; added: string; seen: number; lastSeen: string | null;
-  old: boolean; flagged: boolean; sentHome: { label: string; count: number }[] };
+  source: string | null; checked: string | null; old: boolean; flagged: boolean; sentHome: { label: string; count: number }[] };
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const people = (n: number) => (n === 1 ? "1 visitor" : `${n} visitors`);
 
 export default function NoticeCard(p: Props) {
@@ -13,7 +14,7 @@ export default function NoticeCard(p: Props) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [showPhoto, setShowPhoto] = useState(false);
-  const [noPhoto, setNoPhoto] = useState(false);
+  const [noPhoto, setNoPhoto] = useState(Boolean(p.source));
   const [speaking, setSpeaking] = useState(false);
   useEffect(() => () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); }, []);
   const known = Object.hasOwn(LANGUAGES, p.language);
@@ -38,7 +39,7 @@ export default function NoticeCard(p: Props) {
     setSpeaking(true); speechSynthesis.speak(u);
   }
   async function share() {
-    const text = `${p.clinic}: ${p.title}\n${rules.map((r) => `• ${r.text}`).join("\n")}\n(Added ${p.added}. Rules can change.)`;
+    const text = `${p.clinic}: ${p.title}\n${rules.map((r) => `• ${r.text}`).join("\n")}\n(${p.source && p.checked ? `From the clinic's website, checked ${day(p.checked)}` : `Added ${p.added}`}. Rules can change.)`;
     const url = location.origin + location.pathname;
     try {
       if (navigator.share) await navigator.share({ text, url });
@@ -52,7 +53,7 @@ export default function NoticeCard(p: Props) {
 
   return (
     <article className="notice" aria-busy={busy}>
-      <h2>{p.title}</h2>
+      <div className="tight"><h2>{p.title}</h2><p className="origin">{p.source ? "From the clinic's website" : "From the notice at the clinic"}</p></div>
       {p.flagged && <p className="warn">Several visitors say this card is wrong. Check with the clinic first.</p>}
       {p.old && <p className="warn">May have changed. Nobody has confirmed this in the last 2 months.</p>}
       <div className="stack" lang={lang} dir={lang === "ar" || lang === "ur" ? "rtl" : "ltr"}>
@@ -68,7 +69,7 @@ export default function NoticeCard(p: Props) {
       </div>
       <div className="trust">
         <strong>{p.seen ? `${people(p.seen)} got seen since this was added, last one ${p.lastSeen}` : "Not confirmed by a visitor yet"}</strong>
-        <span className="soft">Notice added {p.added}{lang !== p.language && ". Translated by computer, so check anything important"}</span>
+        <span className="soft">{p.source && p.checked ? <>Checked against <a href={p.source} target="_blank" rel="noopener">the clinic&apos;s page</a> on {day(p.checked)}. The door may say something different</> : <>Notice added {p.added}</>}{lang !== p.language && ". Translated by computer, so check anything important"}</span>
         {p.sentHome.map((s) => <span key={s.label}>{people(s.count)} sent home: {s.label.toLowerCase()}</span>)}
       </div>
       <div className="stack noprint">

@@ -20,15 +20,17 @@ export async function searchClinics(q: string): Promise<Clinic[]> {
   return must(await query) as Clinic[];
 }
 export async function getClinic(id: string): Promise<Clinic | null> {
-  const { data, error } = await db().from("clinics").select("id,name,town,country").eq("id", id).maybeSingle();
+  const { data, error } = await db().from("clinics").select("id,name,town,country,address").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data as Clinic | null;
 }
 export async function getNotices(clinicId: string): Promise<Notice[]> {
-  const all = must(await db().from("notices").select("id,clinic_id,visit_type,language,rules,flags,created_at")
+  const all = must(await db().from("notices").select("id,clinic_id,visit_type,language,rules,flags,created_at,source_url,source_checked")
     .eq("clinic_id", clinicId).eq("hidden", false).order("created_at", { ascending: false }).limit(100)) as Notice[];
-  const seen = new Set<string>(); // newest notice per visit type
-  return all.filter((n) => !seen.has(n.visit_type) && seen.add(n.visit_type));
+  // Newest per visit type, keeping the door notice and the clinic's website apart. Door notices come first.
+  const seen = new Set<string>();
+  const key = (n: Notice) => `${n.visit_type}:${n.source_url ? "web" : "door"}`;
+  return all.filter((n) => !seen.has(key(n)) && seen.add(key(n))).sort((a, b) => Number(!!a.source_url) - Number(!!b.source_url));
 }
 export async function getVisits(clinicId: string): Promise<Visit[]> {
   return must(await db().from("visits").select("visit_type,seen,missing,created_at").eq("clinic_id", clinicId)

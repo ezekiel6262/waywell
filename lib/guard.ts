@@ -4,9 +4,22 @@ import { db } from "./db";
 
 const LIMITS = { read: [15, 300], translate: [30, 300], publish: [15, 1000], visit: [20, 5000], flag: [10, 1000] } as const;
 
+/** The visitor's address as CloudFront saw it. x-forwarded-for is not used: callers can fake it.
+ *  One IPv6 connection owns a whole /64, so only that part counts. */
+export function visitor(req: Request) {
+  const seen = req.headers.get("cloudfront-viewer-address");
+  if (!seen) return "local";
+  const ip = seen.slice(0, seen.lastIndexOf(":")).replace(/[[\]]/g, "");
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const a = head.split(":").filter(Boolean), b = tail.split(":").filter(Boolean);
+  const full = ip.includes("::") ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a;
+  return full.slice(0, 4).map((h) => parseInt(h, 16).toString(16)).join(":");
+}
+
 /** Per-person and whole-site daily limits. We keep a one-way hash of the address for two days, never the address. */
 export async function allowed(req: Request, action: keyof typeof LIMITS) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  const ip = visitor(req);
   const day = new Date().toISOString().slice(0, 10);
   const key = createHash("sha256").update(`${process.env.RATE_SALT ?? "waywell"}:${day}:${ip}`).digest("hex").slice(0, 32);
   const [p_max, p_global_max] = LIMITS[action];

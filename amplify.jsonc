@@ -13,7 +13,8 @@
     "auth": {
       "appName": "waywell",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": true,
+        "disableSignUp": true
       }
     }
   }

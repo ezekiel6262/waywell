@@ -1,0 +1,12 @@
+# The free plan pauses a database nobody has used for 7 days. One visit a day prevents that and warns us if the site is down.
+name: Daily check
+on:
+  schedule: [{ cron: "23 5 * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl -fsS --retry 5 --retry-all-errors --retry-delay 10 "https://waywell.amplify.app/?q=clinic" | grep -q "/c/"

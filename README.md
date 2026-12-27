@@ -1,6 +1,8 @@
 # Waywell
 
-**Know before you go.** Clinics often tape their real rules to the door, and patients only see them after paying for the journey. Waywell puts that door on your phone.
+**Know before you go.** Live at https://waywell.amplify.app
+
+Clinics often tape their real rules to the door, and patients only see them after paying for the journey. Waywell puts that door on your phone.
 
 1. Someone at the clinic photographs the notice.
 2. Amazon Bedrock turns it into a short, clear card. The person checks every line before publishing.
@@ -21,11 +23,11 @@ Without Bedrock settings the app still works: contributors type the rules instea
 ## Deploy
 
 ```bash
-aws amplifygen3 deploy -e preview
+aws amplifygen3 deploy -e preview   # then -e production
 aws amplifygen3 integration connect bedrock --name reader --app waywell --env preview
 aws amplifygen3 var set AI_MODEL_ID   # a Bedrock inference profile that reads images and supports tool use
 aws amplifygen3 var set RATE_SALT --secret   # any long random text
-aws amplifygen3 deploy -e preview
+aws amplifygen3 deploy -e preview   # then -e production
 ```
 
 ## How it is built

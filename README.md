@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Waywell
 
-## Getting Started
+**Know before you go.** Clinics often tape their real rules to the door, and patients only see them after paying for the journey. Waywell puts that door on your phone.
 
-First, run the development server:
+1. Someone at the clinic photographs the notice.
+2. Amazon Bedrock turns it into a short, clear card. The person checks every line before publishing.
+3. Everyone else reads it at home, translated or read aloud, with the original photo as proof.
+4. Afterwards people say whether they were seen or sent home, which keeps the card honest.
+
+## Run it
+
+You need Node.js 22.12+, Docker and the AWS CLI v2 with `aws amplifygen3`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+aws amplifygen3 local run   # Postgres, migrations and the site on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Bedrock settings the app still works: contributors type the rules instead.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+aws amplifygen3 deploy -e preview
+aws amplifygen3 integration connect bedrock --name reader --app waywell --env preview
+aws amplifygen3 var set AI_MODEL_ID   # a Bedrock inference profile that reads images and supports tool use
+aws amplifygen3 var set RATE_SALT --secret   # any long random text
+aws amplifygen3 deploy -e preview
+```
 
-## Learn More
+## How it is built
 
-To learn more about Next.js, take a look at the following resources:
+- **AWS Amplify Gen 3**: hosting and serverless Postgres. Built with the `aws-amplify` skill from the Agent Toolkit for AWS.
+- **Next.js** (App Router). `app/` holds the pages and API routes, `lib/` the shared code, `migrations/` the schema.
+- **Amazon Bedrock** reads photos and translates cards. Translations are stored, so each is paid for once.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Safety
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Row level security is on for every table and browsers have no grants. Only server code, signed with the app's AWS role, reaches the data.
+- Photos are redrawn on the phone before upload, which drops location data. The model rejects photos that show people.
+- Text in photos is treated as data, and tool output is validated before use.
+- Daily limits per visitor and for the whole site cap abuse and AI cost.
+- To hide a card: `aws amplifygen3 db query "update public.notices set hidden = true where id = '<id>'" --env <env>`
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT licensed.

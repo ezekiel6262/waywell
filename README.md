@@ -5,7 +5,7 @@
 Clinics often tape their real rules to the door, and patients only see them after paying for the journey. Waywell puts that door on your phone.
 
 1. Someone at the clinic photographs the notice.
-2. Amazon Bedrock turns it into a short, clear card. The person checks every line before publishing.
+2. AI turns it into a short, clear card. The person checks every line before publishing.
 3. Everyone else reads it at home, translated or read aloud, with the original photo as proof.
 4. Afterwards people say whether they were seen or sent home, which keeps the card honest.
 
@@ -18,23 +18,24 @@ npm install
 aws amplifygen3 local run   # Postgres, migrations and the site on http://localhost:3000
 ```
 
-Without Bedrock settings the app still works: contributors type the rules instead.
+Without an AI key the app still works: contributors type the rules instead.
 
 ## Deploy
 
 ```bash
-aws amplifygen3 deploy -e preview   # then -e production
-aws amplifygen3 integration connect bedrock --name reader --app waywell --env preview
-aws amplifygen3 var set AI_MODEL_ID   # a Bedrock inference profile that reads images and supports tool use
-aws amplifygen3 var set RATE_SALT --secret   # any long random text
-aws amplifygen3 deploy -e preview   # then -e production
+aws amplifygen3 deploy -e preview
+aws amplifygen3 var set RATE_SALT --secret -e preview        # any long random text
+aws amplifygen3 var set GEMINI_API_KEY --secret -e preview   # turns on photo reading and translation
+aws amplifygen3 deploy -e preview                            # then the same with -e production
 ```
+
+To use Amazon Bedrock instead, leave `GEMINI_API_KEY` unset, run `aws amplifygen3 integration connect bedrock --name reader --app waywell --env preview`, and set `AI_MODEL_ID` to an inference profile that reads images.
 
 ## How it is built
 
 - **AWS Amplify Gen 3**: hosting and serverless Postgres. Built with the `aws-amplify` skill from the Agent Toolkit for AWS.
 - **Next.js** (App Router). `app/` holds the pages and API routes, `lib/` the shared code, `migrations/` the schema.
-- **Amazon Bedrock** reads photos and translates cards. Translations are stored, so each is paid for once.
+- **Google Gemini** (or Amazon Bedrock, in `lib/ai.ts`) reads photos and translates cards. Swahili and Amharic count hours from 6 o'clock, so times are converted: "saa 2 asubuhi" is 8:00 am, not 2:00. Translations are stored, so each is paid for once.
 
 ## Where the cards come from
 

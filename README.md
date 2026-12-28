@@ -33,7 +33,7 @@ To use Amazon Bedrock instead, leave `GEMINI_API_KEY` unset, run `aws amplifygen
 
 ## How it is built
 
-- **AWS Amplify Gen 3**: hosting and serverless Postgres. Built with the `aws-amplify` skill from the Agent Toolkit for AWS.
+- **AWS Amplify Gen 3**: hosting and serverless Postgres. Built with the `aws-amplify` skill from the Agent Toolkit for AWS ([proof and details](docs/amplify-skill.md)).
 - **Next.js** (App Router). `app/` holds the pages and API routes, `lib/` the shared code, `migrations/` the schema.
 - **Google Gemini** (or Amazon Bedrock, in `lib/ai.ts`) reads photos and translates cards. Swahili and Amharic count hours from 6 o'clock, so times are converted: "saa 2 asubuhi" is 8:00 am, not 2:00. Translations are stored, so each is paid for once.
 

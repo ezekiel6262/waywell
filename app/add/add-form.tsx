@@ -76,7 +76,7 @@ export default function AddForm({ clinic }: { clinic: Clinic | null }) {
             <div className="edit" key={i}>
               <select aria-label={`Type of rule ${i + 1}`} value={r.kind} onChange={(e) => edit(i, { kind: e.target.value as RuleKind })}>
                 {Object.entries(RULE_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-              <textarea aria-label={`Rule ${i + 1}`} rows={1} required maxLength={200} value={r.text} placeholder="Vaccination card" onChange={(e) => edit(i, { text: e.target.value })} />
+              <textarea aria-label={`Rule ${i + 1}`} rows={Math.max(1, Math.ceil(r.text.length / 30))} required maxLength={200} value={r.text} placeholder="Vaccination card" onChange={(e) => edit(i, { text: e.target.value })} />
               <button type="button" className="link" aria-label={`Remove rule ${i + 1}`} disabled={rules.length === 1} onClick={() => setRules(rules.filter((_, j) => j !== i))}>Remove</button>
             </div>))}
           {rules.length < 15 && <div><button type="button" className="btn quiet" onClick={() => setRules([...rules, blank])}>Add a line</button></div>}
